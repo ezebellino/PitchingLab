@@ -7,6 +7,7 @@ const production=process.env.NODE_ENV==='production';
 const origin=process.env.APP_ORIGIN;
 if(production&&!process.env.AUTH_DB_PATH)throw new Error('AUTH_DB_PATH must point to persistent storage');
 const auth=createAuth({dbPath:process.env.AUTH_DB_PATH||'./.data/auth.sqlite',adminEmail:process.env.ADMIN_EMAIL,activationHash:process.env.ADMIN_ACTIVATION_HASH,activationExpires:process.env.ADMIN_ACTIVATION_EXPIRES,production,origin,mailer});
+if(process.env.AUTH_DIAGNOSTIC_EMAIL){try{const {checkAuthStorage}=await import('./lib/auth-diagnostic.mjs');console.info('AUTH_STORAGE_CHECK '+JSON.stringify(checkAuthStorage(process.env.AUTH_DB_PATH,process.env.AUTH_DIAGNOSTIC_EMAIL)));}catch{console.info('AUTH_STORAGE_CHECK unavailable');}}
 const assets=new Map(await Promise.all(['index.html','app.js','style.css','login.html','login.js','auth.css','session.js','insights.js','logo.png','favicon.ico','apple-touch-icon.png','guide.js','guide.css','vendor/driver.js','vendor/driver.css'].map(async file=>[file,{body:await readFile(new URL('./dist/'+file,import.meta.url)),type:file.endsWith('.png')?'image/png':file.endsWith('.ico')?'image/x-icon':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8'}])));
 const port=Number(process.env.PORT??3000);
 if(!Number.isInteger(port)||port<0||port>65535)throw new Error('Invalid PORT');
