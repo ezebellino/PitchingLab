@@ -49,3 +49,9 @@ Se recuperó la versión de Sites `5c3aefe`, que incluye la marca DEE, el enlace
 La versión preparada para Railway elimina perfiles de ejemplo del estado inicial, sin borrar registros ya guardados. Agrega un servidor HTTP Node.js 24 con `PORT`, ruta `/health` y lista explícita de archivos públicos; pruebas DOM/HTTP reproducibles y lockfile de npm. El alcance sigue siendo almacenamiento local, no una base de datos compartida. El despliegue en Railway es un paso posterior.
 
 El checkout preparado en este chat está en `/workspace/PitchingLab`. La publicación existente de Sites no fue modificada durante esta preparación.
+
+## Login y perfil administrador
+
+La entrega incorpora autenticación real y perfil persistente en SQLite sobre un volumen Railway de 1 GB en `/data`. Se mantienen 0,5 GB RAM, 1 vCPU y una instancia. El correo de DEE aún no está confirmado: elegirá correo y contraseña mediante una invitación privada de un solo uso. No se crearon credenciales por defecto ni una cuenta con correo ficticio.
+
+El WhatsApp del perfil se utiliza en nuevas devoluciones copiadas. Jugadores y devoluciones continúan en el navegador; no se migraron ni eliminaron datos locales. El login protege las rutas y el perfil del servidor. La invitación no verifica titularidad del correo ni envía mensajes. Próximos pasos: recuperación por correo, respaldo automatizado del volumen y datos de entrenamiento sincronizados con permisos.

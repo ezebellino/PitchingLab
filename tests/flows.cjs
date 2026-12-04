@@ -9,17 +9,9 @@ w.structuredClone=structuredClone;w.confirm=()=>true;w.URL.createObjectURL=()=> 
 w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
 w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 w.HTMLCanvasElement.prototype.toDataURL=()=> 'data:image/jpeg;base64,VEVTVA==';
+w.pitchingSession={user:{id:1,email:'dee@example.test',name:'DEE',role:'admin',whatsapp:'5491123456789'},csrf:'test-csrf'};
+w.pitchingApi=async(path,body)=>{if(path==='/api/profile')w.pitchingSession.user={...w.pitchingSession.user,...body};return {user:w.pitchingSession.user};};
 w.eval(code);
-assert.equal(d.querySelector('#coachSetup').open,true);
-const setupForm=d.querySelector('#coachSetupForm');
-setupForm.elements.phone.value='invalid';
-setupForm.dispatchEvent(new w.Event('submit',{cancelable:true}));
-assert.equal(d.querySelector('#coachSetup').open,true);
-assert.equal(d.querySelector('#coachSetupError').hidden,false);
-setupForm.elements.phone.value='+54 9 11 2345-6789';
-setupForm.dispatchEvent(new w.Event('submit',{cancelable:true}));
-assert.equal(w.localStorage.getItem('pitching-lab-whatsapp'),'5491123456789');
-assert.equal(d.querySelector('#coachSetup').open,false);
 d.querySelector('[data-view="jugadores"]').click();
 assert.equal(d.querySelectorAll('.player').length,0);
 for (const name of ['Lucía Fernández','Tomás Rodríguez','Valentina López']) {
@@ -41,5 +33,8 @@ d.querySelector('#saveFeedback').click();assert.equal(d.querySelectorAll('.feedb
 let saved=JSON.parse(w.localStorage.getItem('diegote-lab-v1'));assert.equal(saved.players.length,4);assert.equal(saved.feedback.length,1);assert.equal(saved.feedback[0].demo,true);
 d.querySelector('[data-view="inicio"]').click();d.querySelector('[data-view="devoluciones"]').click();assert.equal(d.querySelectorAll('.feedback article').length,1);
 d.querySelector('[data-delete]').click();assert.equal(JSON.parse(w.localStorage.getItem('diegote-lab-v1')).feedback.length,0);assert.match(d.querySelector('main').textContent,/Todavía no hay/);
-console.log('PASS: inicio vacío y configuración de WhatsApp; navegación, búsqueda, creación, escape de contenido, validación, captura demo, guardado, historial y eliminación.');
+console.log('PASS: inicio vacío y perfil autenticado; navegación, búsqueda, creación, escape de contenido, validación, captura demo, guardado, historial y eliminación.');
+d.querySelector('[data-view="perfil"]').click();
+assert.equal(d.querySelector('#profileForm').elements.whatsapp.value,'+5491123456789');
+assert.equal(d.querySelector('#passwordForm').elements.password.minLength,12);
 dom.window.close();

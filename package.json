@@ -1,10 +1,10 @@
 {
   "name": "pitchinglab",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check dist/app.js && node --check server.mjs",
+    "check": "node --check server.mjs && node --check lib/auth.mjs && node --check dist/app.js && node --check dist/session.js && node --check dist/login.js",
     "start": "node server.mjs",
     "test": "node tests/flows.cjs && node --test tests/server.test.mjs"
   },

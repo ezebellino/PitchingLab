@@ -1,10 +1,10 @@
 # DEE · Pitching Lab
 
-Espacio de entrenamiento para revisar videos de lanzamientos, anotar capturas y guardar devoluciones por jugador. Incluye el perfil inicial de DEE y un enlace de WhatsApp configurable en las devoluciones.
+Aplicación de entrenamiento de pitchers con acceso privado, perfil del entrenador, revisión de videos, capturas anotadas e historial de devoluciones.
 
-## Desarrollo y validación
+## Ejecutar y verificar
 
-Requiere Node.js 24 y npm.
+Requiere Node.js 24 (usa `node:sqlite`).
 
 ```sh
 npm ci
@@ -13,34 +13,44 @@ npm test
 npm start
 ```
 
-Abrir `http://localhost:3000`. No requiere compilación. El servidor escucha en `0.0.0.0` y respeta `PORT` (3000 por defecto). Solo sirve los tres archivos públicos de `dist/` y `/health`; no expone el repositorio ni respaldos.
+El servidor escucha en `0.0.0.0:$PORT` (3000 por defecto) y `/health` responde con estado de salud. En desarrollo, SQLite se guarda en `.data/auth.sqlite`, excluido de Git. Sin invitación configurada no hay registro abierto ni credenciales por defecto.
 
-## Desplegar luego en Railway
+## Autenticación y perfil
 
-1. Crear un servicio desde `ezebellino/PitchingLab` y seleccionar la rama `main`.
-2. Usar la raíz del repositorio. Runtime: Node.js 24; comando de inicio: `npm start`. No hay build de frontend.
-3. Configurar la ruta de healthcheck `/health`. Railway proporciona `PORT`; no fijar otro puerto salvo que el servicio lo requiera.
-4. Generar un dominio desde la configuración de red del servicio y probar el alta de jugador y una devolución.
+- Un enlace privado permite crear **una sola cuenta administradora** eligiendo correo, nombre, contraseña y WhatsApp opcional. No envía correos ni verifica la propiedad de esa dirección; el enlace de invitación es la autorización para crear la cuenta.
+- El token de invitación viaja en el fragmento de URL; el navegador lo quita de la barra y lo envía únicamente al endpoint de activación. Solo su hash queda guardado en el servidor.
+- No existe endpoint público de registro. Invitaciones vencidas o consumidas no crean cuentas. La cuenta no se vuelve a crear al reiniciar.
+- Contraseñas protegidas con scrypt y sal aleatoria, límite de intentos persistente, validación de origen y CSRF para cambios autenticados.
+- Sesiones de 7 días en cookie HttpOnly, SameSite=Lax y Secure en producción. El servidor guarda únicamente el hash del identificador de sesión.
+- Cerrar sesión revoca la sesión actual. Cambiar contraseña revoca las demás sesiones y renueva la actual.
+- En **Mi perfil** se actualizan nombre y WhatsApp. Los datos se guardan en SQLite y se recuperan desde cualquier navegador que inicie sesión.
+- Las fichas, capturas y devoluciones siguen guardadas en localStorage del navegador. No se sincronizan en esta entrega. Los videos originales no se suben al servidor.
 
-Referencia oficial: https://docs.railway.com/deployments/healthchecks
+## Railway
 
-Este commit prepara el despliegue; no crea ni despliega un servicio de Railway. No necesita variables secretas, base de datos o volumen para esta versión.
+Servicio `pitchinglab`, proyecto `PitchingLab`, workspace `Pink Panthers`, rama `main`. Arranque: `npm start`; healthcheck: `/health`. Una réplica, límite de 0,5 GB RAM y 1 vCPU. El volumen persistente `pitchinglab-auth` está montado en `/data`.
 
-## Datos y alcance
+Variables de producción:
 
-- Un navegador nuevo empieza sin jugadores ni devoluciones. El primer ingreso ofrece configurar el WhatsApp del entrenador; se puede posponer.
-- Los datos existentes en ese navegador se conservan. Las fichas y capturas se guardan en localStorage; todavía no hay base de datos compartida, cuentas de alumnos o sincronización.
-- Los videos originales se usan localmente durante la sesión de revisión. No se suben al servidor.
-- Exportar respaldo permite guardar fichas y devoluciones en JSON. El número de WhatsApp se configura por separado.
-- Al cambiar del dominio de Sites al de Railway, los datos no se trasladan automáticamente. Importar un respaldo solo si se desea conservar las pruebas; para la entrega limpia no importar datos de ejemplo.
-- La privacidad de la publicación de Sites no se transfiere a Railway. Esta versión no implementa inicio de sesión; un dominio público sirve la aplicación a cualquier visitante, aunque cada navegador conserva sus propios datos locales.
+| Variable | Uso |
+|---|---|
+| `NODE_ENV=production` | Cookie Secure, HSTS y requisitos de almacenamiento. |
+| `APP_ORIGIN` | Origen HTTPS exacto para validar solicitudes, sin barra final. |
+| `AUTH_DB_PATH=/data/auth.sqlite` | Base persistente de usuarios, sesiones e invitaciones. |
+| `ADMIN_ACTIVATION_HASH` | SHA-256 del token inicial; nunca la contraseña ni el token sin hash. |
+| `ADMIN_ACTIVATION_EXPIRES` | Vencimiento de la invitación inicial, epoch en milisegundos. |
+| `ADMIN_EMAIL` | Opcional: restringir la invitación a un correo. Omitido si DEE elegirá su correo. |
 
-## Funciones
+Las variables de invitación solo inicializan una base sin usuario y sin invitación. No sobrescriben la cuenta ni una invitación existente. No guardar secretos en Git ni incluir el enlace de activación en documentación pública.
 
-Jugadores y grupos, filtros, video a velocidad reducida, capturas, flechas, líneas, círculos y trazos libres; devoluciones con explicación y próximo paso; historial, descarga de imágenes y copia de texto con enlace de WhatsApp. Los saltos de 1/30 s son aproximados y no garantizan precisión de fotograma. La reproducción depende de los códecs soportados por el navegador.
+Si el enlace vence antes de usarse, el operador puede ejecutar `node scripts/create-invitation.mjs` **dentro del servicio con acceso al volumen**. Invalida el enlace previo e imprime uno nuevo válido 7 días. Se niega a ejecutarse si ya existe un administrador. El nuevo enlace debe entregarse de forma privada.
 
-## Historial y documentación
+La recuperación de una contraseña olvidada requiere intervención del operador; todavía no hay envío de enlaces de recuperación por correo. El cambio de contraseña con sesión iniciada sí está implementado.
 
-Esta rama conserva los commits originales de Sites y los cambios posteriores de marca, WhatsApp y configuración inicial. `.openai/hosting.json` identifica la publicación anterior; el servidor de Railway no utiliza ni sirve ese archivo. Las preferencias de Obsidian siguen pendientes de incorporación.
+El volumen debe respaldarse mediante las funciones de Railway antes de cambios de infraestructura. No escalar horizontalmente esta implementación SQLite: para múltiples réplicas migrar a una base compartida. No borrar el volumen: contiene la cuenta y su perfil.
 
-Ver [documento de proyecto](docs/PROYECTO.md). Las pruebas automatizadas cubren DOM y HTTP; no sustituyen una revisión visual ni la reproducción de videos reales.
+## Validación
+
+`npm test` verifica el flujo de jugadores en DOM y autenticación HTTP real: invitación de un solo uso, carrera de activación, login, rutas protegidas, CSRF, sesión, cambio de contraseña, persistencia después de reiniciar y límite de intentos. No usa cuentas reales.
+
+Las preferencias de Obsidian siguen pendientes de incorporación. `.openai/hosting.json` identifica la antigua publicación de Sites; Railway no utiliza ni sirve ese archivo. Esta versión necesita el servidor Node y no puede publicarse como HTML estático.
