@@ -59,3 +59,7 @@ El WhatsApp del perfil se utiliza en nuevas devoluciones copiadas. Jugadores y d
 ## Remitente común solicitado
 
 El propietario solicita que los correos de sus aplicaciones se envíen a través de `admin@zeqebellino.com` (Hostinger). En PitchingLab se implementa este remitente con el nombre DEE · Pitching Lab y recuperación de contraseña. No se modificaron otros proyectos ni se copiaron sus credenciales. La contraseña SMTP debe cargarse como variable secreta en este servicio para habilitar el envío.
+
+
+### Evolución por jugador — diciembre 2026
+Se reemplazó el guardado local de fichas y correcciones por almacenamiento autenticado persistente en Railway. Se incorporaron sesiones, seguimiento de correcciones, filtros, métricas explicables, gráfico y exportación CSV. La URL vigente es https://pitchinglab.up.railway.app. La conexión y autenticación SMTP de Hostinger fue verificada sin enviar mensajes. Ver README para fórmulas, límites y operación; estos puntos actualizan las limitaciones de entregas anteriores.

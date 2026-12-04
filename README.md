@@ -24,7 +24,7 @@ El servidor escucha en `0.0.0.0:$PORT` (3000 por defecto) y `/health` responde c
 - Sesiones de 7 días en cookie HttpOnly, SameSite=Lax y Secure en producción. El servidor guarda únicamente el hash del identificador de sesión.
 - Cerrar sesión revoca la sesión actual. Cambiar contraseña revoca las demás sesiones y renueva la actual.
 - En **Mi perfil** se actualizan nombre y WhatsApp. Los datos se guardan en SQLite y se recuperan desde cualquier navegador que inicie sesión.
-- Las fichas, capturas y devoluciones siguen guardadas en localStorage del navegador. No se sincronizan en esta entrega. Los videos originales no se suben al servidor.
+- Fichas, capturas, devoluciones y sesiones de entrenamiento se guardan en SQLite, asociados a la cuenta. Se cargan al iniciar sesión o recargar desde cualquier dispositivo. Los videos originales no se suben al servidor.
 
 ## Railway
 
@@ -47,7 +47,7 @@ Si el enlace vence antes de usarse, el operador puede ejecutar `node scripts/cre
 
 La opción «Olvidé mi contraseña» envía un enlace privado de un solo uso, válido por 30 minutos, mediante Hostinger. Al restablecer se invalidan todas las sesiones y los enlaces previos. Si SMTP no está configurado, la aplicación lo informa sin simular un envío. No se confirma públicamente si un correo corresponde a una cuenta.
 
-El volumen debe respaldarse mediante las funciones de Railway antes de cambios de infraestructura. No escalar horizontalmente esta implementación SQLite: para múltiples réplicas migrar a una base compartida. No borrar el volumen: contiene la cuenta y su perfil.
+El volumen debe respaldarse mediante las funciones de Railway antes de cambios de infraestructura. No escalar horizontalmente esta implementación SQLite: para múltiples réplicas migrar a una base compartida. No borrar el volumen: contiene la cuenta, su perfil y todo el historial.
 
 ## Validación
 
@@ -66,3 +66,20 @@ Variables: `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, 
 Documentación oficial: https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/
 
 Ver `docs/ESTANDAR-CORREO.md` para el criterio común indicado por el propietario.
+
+
+## Historial y evolución
+
+URL de producción: https://pitchinglab.up.railway.app. `APP_ORIGIN` utiliza esa misma dirección para login, CSRF y recuperación. El enlace privado de activación conserva su fragmento/token pero utiliza el nuevo dominio.
+
+En **Evolución**, elegí un jugador y registrá fecha, contexto (bullpen, partido o ejercicio), velocidad media de sesión en mph, lanzamientos, strikes y observaciones. Los números sin medir se dejan vacíos. Cada corrección permite marcar su seguimiento como pendiente, en trabajo o resuelta. Hay filtros por 30/90 días o todo el historial, gráfico, lectura automática descriptiva e informe CSV.
+
+Reglas del reporte:
+- Strikes: suma de strikes / suma de lanzamientos de registros con ambos campos, no promedio de porcentajes. Cero strikes es válido; un campo vacío no equivale a cero.
+- Velocidad diaria: media simple de velocidades medias de sesión ingresadas ese día. La variación compara la primera y última fecha del filtro, solo con dos fechas distintas y un único contexto de medición. No estima velocidad desde videos.
+- Correcciones: excluye láminas de práctica; cuenta las creadas en el período según su estado actual. No es una tasa de mejora biomecánica ni un historial de todos los cambios de estado. El filtro de contexto aplica a sesiones, no a correcciones.
+- No diagnostica lesiones ni puntúa automáticamente la técnica. Los textos se calculan con reglas locales; no se envían datos de jugadores a una IA externa.
+
+La API `/api/training` requiere sesión, origen válido y CSRF para escribir. Valida referencias, fechas, rangos y duplicados. La revisión del historial evita sobrescrituras entre pestañas: ante conflicto, recargar antes de volver a guardar. SQLite persiste en el volumen ya existente; la migración solo agrega una tabla.
+
+Límites de esta primera versión: 500 jugadores, 500 devoluciones, 5000 sesiones, 12 MiB por guardado completo (incluidas capturas), una sola réplica. Mantener respaldos JSON descargados; todavía no hay un respaldo externo automático. Para crecer, separar capturas en almacenamiento de objetos y guardar cambios por entidad. El importador acepta respaldos v1 y v2 y los valida en servidor. Puede descargarse un respaldo de datos locales antiguos cuando existan en el mismo origen. El cambio de dominio se hizo después de que el propietario confirmó que solo había pruebas.

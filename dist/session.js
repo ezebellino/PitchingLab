@@ -8,6 +8,10 @@ try {
       const result=await response.json();if(!response.ok)throw Error(result.error||'No pudimos guardar el cambio.');
       if(result.user)window.pitchingSession.user=result.user;if(result.csrf)window.pitchingSession.csrf=result.csrf;return result;
     };
+    const training=await fetch('/api/training',{credentials:'same-origin',cache:'no-store'});
+    if(!training.ok)throw Error('Historial no disponible');
+    window.pitchingData=await training.json();
+    window.pitchingInsights=await import('/insights.js');
     await import('/app.js');
   }
 }catch{document.querySelector('#main').textContent='No pudimos conectar con tu cuenta. Recargá la página para volver a intentar.';}

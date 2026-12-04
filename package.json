@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check server.mjs && node --check lib/auth.mjs && node --check dist/app.js && node --check dist/session.js && node --check dist/login.js && node --check lib/mail.mjs",
+    "check": "node --check server.mjs && node --check lib/auth.mjs && node --check dist/app.js && node --check dist/session.js && node --check dist/login.js && node --check lib/mail.mjs && node --check lib/training.mjs && node --check dist/insights.js",
     "start": "node server.mjs",
-    "test": "node tests/flows.cjs && node --test tests/server.test.mjs tests/mail.test.mjs",
+    "test": "node tests/flows.cjs && node --test tests/server.test.mjs tests/mail.test.mjs tests/insights.test.mjs",
     "check:smtp": "node scripts/check-smtp.mjs"
   },
   "engines": {
