@@ -13,6 +13,7 @@ try {
     window.pitchingData=await training.json();
     window.pitchingInsights=await import('/insights.js');
     await import('/app.js');
+    try{await import('/guide.js');}catch{document.querySelector('#helpButton').disabled=true;document.querySelector('#helpButton').title='No pudimos cargar las guías. Recargá la página para reintentar.';}
   }
 }catch{document.querySelector('#main').textContent='No pudimos conectar con tu cuenta. Recargá la página para volver a intentar.';}
 // A cached back navigation after logout must revalidate with the server.

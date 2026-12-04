@@ -83,3 +83,11 @@ Reglas del reporte:
 La API `/api/training` requiere sesión, origen válido y CSRF para escribir. Valida referencias, fechas, rangos y duplicados. La revisión del historial evita sobrescrituras entre pestañas: ante conflicto, recargar antes de volver a guardar. SQLite persiste en el volumen ya existente; la migración solo agrega una tabla.
 
 Límites de esta primera versión: 500 jugadores, 500 devoluciones, 5000 sesiones, 12 MiB por guardado completo (incluidas capturas), una sola réplica. Mantener respaldos JSON descargados; todavía no hay un respaldo externo automático. Para crecer, separar capturas en almacenamiento de objetos y guardar cambios por entidad. El importador acepta respaldos v1 y v2 y los valida en servidor. Puede descargarse un respaldo de datos locales antiguos cuando existan en el mismo origen. El cambio de dominio se hizo después de que el propietario confirmó que solo había pruebas.
+
+## Guías dentro de la aplicación
+
+Driver.js 1.3.6 (MIT), empaquetado en `dist/vendor` y servido por el propio servidor, sin CDN ni servicios de analítica. La licencia se conserva junto a los archivos. Si se actualiza la dependencia, copiar `dist/driver.js.mjs` y `dist/driver.css` del paquete a esos archivos públicos.
+
+Al primer ingreso aparece una bienvenida con «Conocer la aplicación» y «Ahora no». El recorrido general presenta las cinco áreas. El botón **Ayuda** ofrece repetirlo, abrir una guía de la sección actual o elegir otra. Las guías muestran controles sin crear jugadores, cargar videos, enviar mensajes ni cambiar registros. Si un control aún no existe, la explicación se presenta sin anclar a un elemento. Cambiar de sección respeta la confirmación de correcciones sin guardar.
+
+La preferencia `users.onboarding_seen` se agrega sin borrar datos, se guarda mediante `/api/onboarding` con sesión/origen/CSRF y persiste entre dispositivos. Hay un marcador local por cuenta como respaldo si falla la conexión. Se puede cerrar con la cruz o Escape; se respetan las preferencias de movimiento reducido. La ayuda no se carga en las pantallas públicas de acceso.

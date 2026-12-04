@@ -18,7 +18,7 @@ document.addEventListener('click',e=>{if(saving){e.preventDefault();e.stopImmedi
 document.addEventListener('submit',e=>{if(saving){e.preventDefault();e.stopImmediatePropagation();}},true);
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function saveImage(data,name){const a=document.createElement('a');a.href=data;a.download=name;a.click()}
-function navigate(v){if(draft&&!confirm('Hay una corrección sin guardar. ¿Querés salir y descartarla?'))return;draft=false;view=v;render()}
+function navigate(v){if(v===view)return true;if(draft&&!confirm('Hay una corrección sin guardar. ¿Querés salir y descartarla?'))return false;draft=false;view=v;render();return true;}
 const heading=(title,sub,action='')=>`<div class="heading"><div><div class="eyebrow">PITCHING LAB / ${view==='inicio'?'TU DÍA A DÍA':'ENTRENAMIENTO'}</div><h1>${title}</h1><p class="sub">${sub}</p></div>${action}</div>`;
 const addBtn='<button class="primary" data-add>＋ Nuevo jugador</button>';
 const demoNotice='<div class="notice">Datos de ejemplo para explorar el espacio. Creá las fichas reales de tus jugadores cuando estés listo.</div>';
@@ -112,3 +112,5 @@ function bindStatuses(){
   if(await persist())toast('Seguimiento actualizado.');else{Object.assign(f,old);select.value=f.status||'pendiente';}
  });
 }
+
+window.pitchingHelp={getView:()=>view,navigate};

@@ -29,7 +29,7 @@ test('Authentication: one-use invitation, protected routes, sessions, CSRF, prof
   assert.equal((await post('/api/activate',{...registration,token:'x'.repeat(43)})).status,400);
   assert.equal((await post('/api/activate',{...registration,password:'short'})).status,400);
   const activated=await post('/api/activate',registration);assert.equal(activated.status,200);assert.match(activated.headers.get('set-cookie'),/HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
-  session=activated.headers.get('set-cookie').split(';')[0];let data=await activated.json();csrf=data.csrf;assert.equal(data.user.role,'admin');assert.equal(data.user.email,registration.email);assert.equal(data.user.whatsapp,'5491123456789');assert.equal(data.user.password,undefined);
+  session=activated.headers.get('set-cookie').split(';')[0];let data=await activated.json();csrf=data.csrf;assert.equal(data.user.onboardingSeen,false);assert.equal(data.user.role,'admin');assert.equal(data.user.email,registration.email);assert.equal(data.user.whatsapp,'5491123456789');assert.equal(data.user.password,undefined);
   assert.equal((await post('/api/activate',registration)).status,400);
   assert.equal((await request('/')).status,200);assert.equal((await request('/app.js')).status,200);assert.equal((await request('/session.js')).status,200);
   const head=await request('/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
@@ -39,6 +39,9 @@ test('Authentication: one-use invitation, protected routes, sessions, CSRF, prof
   assert.equal((await post('/api/profile',{name:'D',whatsapp:'https://bad.example'})).status,400);
   assert.equal((await post('/api/profile',{name:'Diego',whatsapp:'+54 9 11 9876-5432'})).status,200);
 
+  assert.equal((await post('/api/onboarding',{}, {headers:{'X-CSRF-Token':'wrong'}})).status,403);
+  assert.equal((await post('/api/onboarding',{})).status,200);
+  assert.equal((await(await request('/api/me')).json()).user.onboardingSeen,true);
   const training={players:[{id:'p1',name:'Pitcher',group:'Personalizados',hand:'Derecha',goal:'Control'}],feedback:[],records:[{id:'r1',playerId:'p1',date:'2026-01-01',context:'bullpen',velocity:80,pitches:10,strikes:6,note:'Primera medición'}]};
   assert.equal((await post('/api/training',{revision:0,data:training},{headers:{'X-CSRF-Token':'wrong'}})).status,403);
   assert.equal((await post('/api/training',{revision:0,data:training},{headers:{Origin:'https://wrong.test'}})).status,403);
@@ -48,7 +51,7 @@ test('Authentication: one-use invitation, protected routes, sessions, CSRF, prof
   assert.equal((await(await request('/api/training')).json()).data.records[0].strikes,6);
   const login=await post('/api/login',{email:registration.email.toUpperCase(),password:registration.password},{cookie:''});assert.equal(login.status,200);const other=login.headers.get('set-cookie').split(';')[0];
   assert.equal((await(await request('/api/me',{cookie:other})).json()).user.whatsapp,'5491198765432');
-  await app.stop();app=await boot(dbPath,invitation);assert.equal((await(await request('/api/training')).json()).data.records[0].velocity,80);assert.equal((await request('/api/me')).status,200);assert.equal((await post('/api/activate',registration)).status,400);
+  await app.stop();app=await boot(dbPath,invitation);assert.equal((await(await request('/api/me')).json()).user.onboardingSeen,true);assert.equal((await(await request('/api/training')).json()).data.records[0].velocity,80);assert.equal((await request('/api/me')).status,200);assert.equal((await post('/api/activate',registration)).status,400);
   const newPassword='Otra frase privada para pruebas 993';
   const changed=await post('/api/password',{currentPassword:registration.password,password:newPassword});assert.equal(changed.status,200);const previous=session;session=changed.headers.get('set-cookie').split(';')[0];csrf=(await changed.json()).csrf;
   assert.equal((await request('/api/me',{cookie:other})).status,401);assert.equal((await request('/api/me',{cookie:previous})).status,401);
