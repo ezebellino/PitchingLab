@@ -46,26 +46,67 @@ function whatsappSettings() {
   </details>`;
 }
 
+function saveWhatsapp(input, reportError = toast) {
+  const number = whatsappNumber(input.value);
+  if (input.value.trim() && !number) {
+    reportError('Ingresá un número válido con código de país.');
+    input.focus();
+    return false;
+  }
+  try {
+    if (number) localStorage.setItem(whatsappKey, number);
+    else localStorage.removeItem(whatsappKey);
+  } catch {
+    reportError('No pudimos guardar el contacto en este navegador.');
+    return false;
+  }
+  input.value = number ? '+' + number : '';
+  toast(number ? 'Contacto guardado. Las devoluciones que copies incluirán el enlace.' : 'Enlace de WhatsApp quitado.');
+  return true;
+}
+
 function bindWhatsappSettings() {
   $('#whatsappForm').onsubmit = event => {
     event.preventDefault();
+    saveWhatsapp(event.currentTarget.elements.phone);
+  };
+}
+
+function setupCoachProfile() {
+  const setupKey = 'pitching-lab-coach-setup';
+  if (localStorage.getItem(setupKey) || whatsappNumber(localStorage.getItem(whatsappKey) || '')) return;
+
+  const dialog = $('#coachSetup');
+  const error = $('#coachSetupError');
+  const reportError = message => {
+    error.textContent = message;
+    error.hidden = false;
+  };
+  const finish = () => {
+    try {
+      localStorage.setItem(setupKey, 'done');
+    } catch {
+      toast('No pudimos guardar esta preferencia en el navegador.');
+    }
+    dialog.close();
+  };
+
+  $('#coachSetupForm').onsubmit = event => {
+    event.preventDefault();
     const input = event.currentTarget.elements.phone;
-    const number = whatsappNumber(input.value);
-    if (input.value.trim() && !number) {
-      toast('Ingresá un número válido con código de país.');
+    if (!input.value.trim()) {
+      reportError('Ingresá tu número con código de país.');
       input.focus();
       return;
     }
-    try {
-      if (number) localStorage.setItem(whatsappKey, number);
-      else localStorage.removeItem(whatsappKey);
-    } catch {
-      toast('No pudimos guardar el contacto en este navegador.');
-      return;
-    }
-    input.value = number ? '+' + number : '';
-    toast(number ? 'Contacto guardado. Las devoluciones que copies incluirán el enlace.' : 'Enlace de WhatsApp quitado.');
+    if (saveWhatsapp(input, reportError)) finish();
   };
+  $('#skipCoachSetup').onclick = finish;
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    finish();
+  });
+  dialog.showModal();
 }
 
 function feedbackView(){const p=player(selected);const items=state.feedback.filter(f=>!selected||f.playerId===selected);return heading('Devoluciones','Una memoria de lo trabajado. Un punto de partida para lo que sigue.',`<button class="primary" data-go="revision">＋ Nueva corrección</button>`)+whatsappSettings()+`<div class="filters"><select id="historyPlayer" aria-label="Filtrar historial"><option value="">Todos los jugadores</option>${state.players.map(x=>`<option value="${x.id}" ${x.id===selected?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>${p?`<div class="panel profilebanner"><span class="avatar">${esc(initials(p.name))}</span><div><h3>${esc(p.name)}</h3><p>${esc(p.goal)}</p></div></div>`:''}<div class="feedback">${items.map(f=>`<article class="panel"><img src="${f.image}" alt="Captura anotada: ${esc(f.focus)}"><div class="body"><span class="pill">${esc(player(f.playerId)?.name||'Jugador')}</span><h2 style="margin:14px 0 8px">${esc(f.focus)}</h2><small>${new Date(f.date).toLocaleDateString('es-AR')} · ${f.demo?'Lámina de práctica':formatTime(f.time)}</small><p>${esc(f.note)}</p>${f.exercise?`<h3>Próximo paso</h3><p>${esc(f.exercise)}</p>`:''}<div class="actions"><button class="secondary" data-download="${f.id}">Descargar imagen</button><button class="secondary" data-copy="${f.id}">Copiar devolución</button><button class="textbtn" data-delete="${f.id}">Eliminar</button></div></div></article>`).join('')}</div>${!items.length?'<div class="panel emptycard"><span class="eyebrow">EL PROCESO EMPIEZA CON UNA MIRADA</span><h2 style="margin-top:15px">Todavía no hay devoluciones</h2><p>Las capturas y correcciones que guardes aparecerán acá.</p><button class="primary" data-go="revision">Abrir estudio</button></div>':''}`}
@@ -85,3 +126,4 @@ $('#downloadCapture').onclick=()=>{if(!capture)return toast('Primero capturá un
 $$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.view==='devoluciones')selected='';navigate(b.dataset.view)});$('#closeDialog').onclick=()=>$('#playerDialog').close();$('#playerForm').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target);const name=data.get('name').trim();if(!name)return;const p={id:crypto.randomUUID(),name,group:data.get('group'),hand:data.get('hand'),goal:data.get('goal').trim(),demo:false};state.players.push(p);if(!persist()){state.players.pop();return}$('#playerDialog').close();e.target.reset();if(view==='revision'){$('#playerSelect').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.name)}</option>`)}else render();toast('Ficha de jugador creada.')};
 $('#backup').onclick=()=>download(new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}),'dee-respaldo.json');$('#restore').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>8*1024*1024)throw Error();const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.players)||!Array.isArray(d.feedback)||d.players.length>500||d.feedback.length>500)throw Error();const str=(v,max)=>typeof v==='string'&&v.length<=max;const validId=v=>str(v,80)&&/^[a-zA-Z0-9-]+$/.test(v);if(!d.players.every(p=>validId(p.id)&&str(p.name,80)&&str(p.group,80)&&str(p.hand,30)&&str(p.goal,300))||new Set(d.players.map(p=>p.id)).size!==d.players.length)throw Error();if(!d.feedback.every(x=>validId(x.id)&&d.players.some(p=>p.id===x.playerId)&&str(x.focus,100)&&str(x.note,2000)&&str(x.exercise,1000)&&Number.isFinite(x.time)&&!isNaN(Date.parse(x.date))&&typeof x.image==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x.image)))throw Error();if(!confirm('Este respaldo reemplazará los jugadores y las devoluciones de este navegador. ¿Continuar?'))return;const old=state;state={players:d.players,feedback:d.feedback};if(!persist()){state=old;return}draft=false;selected='';view='inicio';render();toast('Respaldo importado.')}catch{toast('No se pudo importar. Elegí un respaldo válido de DEE.')}finally{e.target.value=''}};
 window.addEventListener('beforeunload',e=>{if(draft){e.preventDefault();e.returnValue=''}});render();
+setupCoachProfile();
