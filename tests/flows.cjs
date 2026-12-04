@@ -10,6 +10,23 @@ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogE
 w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 w.HTMLCanvasElement.prototype.toDataURL=()=> 'data:image/jpeg;base64,VEVTVA==';
 w.eval(code);
+assert.equal(d.querySelector('#coachSetup').open,true);
+const setupForm=d.querySelector('#coachSetupForm');
+setupForm.elements.phone.value='invalid';
+setupForm.dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(d.querySelector('#coachSetup').open,true);
+assert.equal(d.querySelector('#coachSetupError').hidden,false);
+setupForm.elements.phone.value='+54 9 11 2345-6789';
+setupForm.dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(w.localStorage.getItem('pitching-lab-whatsapp'),'5491123456789');
+assert.equal(d.querySelector('#coachSetup').open,false);
+d.querySelector('[data-view="jugadores"]').click();
+assert.equal(d.querySelectorAll('.player').length,0);
+for (const name of ['Lucía Fernández','Tomás Rodríguez','Valentina López']) {
+ const form=d.querySelector('#playerForm');form.elements.name.value=name;
+ form.dispatchEvent(new w.Event('submit',{cancelable:true}));
+}
+d.querySelector('[data-view="inicio"]').click();
 assert.match(d.querySelector('h1').textContent,/detalle/);
 d.querySelector('[data-view="jugadores"]').click();
 assert.equal(d.querySelectorAll('.player').length,3);
@@ -24,5 +41,5 @@ d.querySelector('#saveFeedback').click();assert.equal(d.querySelectorAll('.feedb
 let saved=JSON.parse(w.localStorage.getItem('diegote-lab-v1'));assert.equal(saved.players.length,4);assert.equal(saved.feedback.length,1);assert.equal(saved.feedback[0].demo,true);
 d.querySelector('[data-view="inicio"]').click();d.querySelector('[data-view="devoluciones"]').click();assert.equal(d.querySelectorAll('.feedback article').length,1);
 d.querySelector('[data-delete]').click();assert.equal(JSON.parse(w.localStorage.getItem('diegote-lab-v1')).feedback.length,0);assert.match(d.querySelector('main').textContent,/Todavía no hay/);
-console.log('PASS: navegación, búsqueda, creación, escape de contenido, validación, captura demo, guardado, historial y eliminación.');
+console.log('PASS: inicio vacío y configuración de WhatsApp; navegación, búsqueda, creación, escape de contenido, validación, captura demo, guardado, historial y eliminación.');
 dom.window.close();

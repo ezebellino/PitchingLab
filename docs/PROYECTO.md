@@ -41,3 +41,11 @@ El usuario indicó `C:\Users\ezebe\Documents\Second Brain\Second Brain\00-System
 
 ## Repositorio y alcance del entorno
 Fuente creada en `/workspace/sites/diegote-app`; no modifica el proyecto Windows `DiegoteApp` registrado en Codex. Mantener esta diferencia visible al entregar o sincronizar.
+
+## Actualización: respaldo en GitHub y preparación de Railway
+
+Se recuperó la versión de Sites `5c3aefe`, que incluye la marca DEE, el enlace de WhatsApp y el formulario inicial del entrenador. Se conserva todo el historial en `ezebellino/PitchingLab`.
+
+La versión preparada para Railway elimina perfiles de ejemplo del estado inicial, sin borrar registros ya guardados. Agrega un servidor HTTP Node.js 24 con `PORT`, ruta `/health` y lista explícita de archivos públicos; pruebas DOM/HTTP reproducibles y lockfile de npm. El alcance sigue siendo almacenamiento local, no una base de datos compartida. El despliegue en Railway es un paso posterior.
+
+El checkout preparado en este chat está en `/workspace/PitchingLab`. La publicación existente de Sites no fue modificada durante esta preparación.

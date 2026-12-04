@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='diegote-lab-v1';
-const initial={players:[{id:'demo-1',name:'Lucía Fernández',group:'Selección Femenina',hand:'Derecha',goal:'Trabajar la estabilidad y la consistencia del lanzamiento.',demo:true},{id:'demo-2',name:'Tomás Rodríguez',group:'Personalizados',hand:'Izquierda',goal:'Revisar la secuencia del movimiento con el entrenador.',demo:true},{id:'demo-3',name:'Valentina López',group:'Selección Femenina',hand:'Derecha',goal:'Comparar la ejecución entre sesiones.',demo:true}],feedback:[]};
+const initial={players:[],feedback:[]};
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch{state=structuredClone(initial)}
 let view='inicio', selected=state.players[0]?.id||'', videoURL=null, capture=null, strokes=[], tool='arrow', color='#ffcc47', draft=false, sourceTime=0, isDemo=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

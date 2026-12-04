@@ -1,25 +1,46 @@
-# Diegote · Pitching Lab
+# DEE · Pitching Lab
 
-Primera versión funcional del espacio de entrenamiento de Diegote. Aplicación web estática en español, sin dependencias de ejecución. Abrir `dist/index.html` mediante un servidor HTTP estático; la publicación usa `.openai/hosting.json`.
+Espacio de entrenamiento para revisar videos de lanzamientos, anotar capturas y guardar devoluciones por jugador. Incluye el perfil inicial de DEE y un enlace de WhatsApp configurable en las devoluciones.
 
-## Incluido
-- Inicio, jugadores, buscador y filtros por grupo.
-- Crear fichas con objetivo y mano de lanzamiento.
-- Cargar videos locales (hasta 250 MB), reproducción nativa y velocidad 0,25×/0,5×/1×.
-- Saltos de 1/30 s aproximados: no garantizan el avance de un fotograma del archivo original.
-- Capturar imagen, dibujar flechas, líneas, círculos y trazos libres, elegir color, deshacer y limpiar.
-- Guardar devolución con imagen, foco, explicación y ejercicio en el historial individual.
-- Descargar imagen y copiar devolución para compartir manualmente por WhatsApp.
-- Exportar/importar respaldo JSON de jugadores y devoluciones.
-- Diseño responsive, foco visible, etiquetas y preferencia de movimiento reducido.
+## Desarrollo y validación
 
-## Persistencia y límites
-La primera versión almacena fichas y capturas en localStorage del navegador. No hay cuentas de alumnos, base de datos compartida, sincronización ni carga de videos a un servidor. El video original vive solo durante la sesión del editor y se libera al salir. Un respaldo JSON contiene datos personales e imágenes: guardarlo en un lugar privado. El almacenamiento del navegador tiene límites; la aplicación avisa si un guardado falla. Borrar los datos del navegador elimina el trabajo local. Los perfiles precargados son ficticios y están etiquetados como ejemplos.
+Requiere Node.js 24 y npm.
 
-Los formatos de video dependen de los códecs del navegador; MP4/H.264 es la alternativa sugerida ante un formato incompatible. Las fuentes de Google son opcionales y tienen fuentes de respaldo del sistema.
+```sh
+npm ci
+npm run check
+npm test
+npm start
+```
 
-## Validación
-`npm run check` comprueba sintaxis. Las pruebas DOM se ejecutan con jsdom instalado por separado durante el desarrollo. La vista previa administrada falló por timeout de su relay; la revisión visual y la reproducción real de video no quedaron verificadas en esta sesión.
+Abrir `http://localhost:3000`. No requiere compilación. El servidor escucha en `0.0.0.0` y respeta `PORT` (3000 por defecto). Solo sirve los tres archivos públicos de `dist/` y `/health`; no expone el repositorio ni respaldos.
 
-## Documentación
-Ver `docs/PROYECTO.md` para alcance, decisiones, pendientes y hoja de ruta. Las reglas de Obsidian siguen pendientes de incorporación.
+## Desplegar luego en Railway
+
+1. Crear un servicio desde `ezebellino/PitchingLab` y seleccionar la rama `main`.
+2. Usar la raíz del repositorio. Runtime: Node.js 24; comando de inicio: `npm start`. No hay build de frontend.
+3. Configurar la ruta de healthcheck `/health`. Railway proporciona `PORT`; no fijar otro puerto salvo que el servicio lo requiera.
+4. Generar un dominio desde la configuración de red del servicio y probar el alta de jugador y una devolución.
+
+Referencia oficial: https://docs.railway.com/deployments/healthchecks
+
+Este commit prepara el despliegue; no crea ni despliega un servicio de Railway. No necesita variables secretas, base de datos o volumen para esta versión.
+
+## Datos y alcance
+
+- Un navegador nuevo empieza sin jugadores ni devoluciones. El primer ingreso ofrece configurar el WhatsApp del entrenador; se puede posponer.
+- Los datos existentes en ese navegador se conservan. Las fichas y capturas se guardan en localStorage; todavía no hay base de datos compartida, cuentas de alumnos o sincronización.
+- Los videos originales se usan localmente durante la sesión de revisión. No se suben al servidor.
+- Exportar respaldo permite guardar fichas y devoluciones en JSON. El número de WhatsApp se configura por separado.
+- Al cambiar del dominio de Sites al de Railway, los datos no se trasladan automáticamente. Importar un respaldo solo si se desea conservar las pruebas; para la entrega limpia no importar datos de ejemplo.
+- La privacidad de la publicación de Sites no se transfiere a Railway. Esta versión no implementa inicio de sesión; un dominio público sirve la aplicación a cualquier visitante, aunque cada navegador conserva sus propios datos locales.
+
+## Funciones
+
+Jugadores y grupos, filtros, video a velocidad reducida, capturas, flechas, líneas, círculos y trazos libres; devoluciones con explicación y próximo paso; historial, descarga de imágenes y copia de texto con enlace de WhatsApp. Los saltos de 1/30 s son aproximados y no garantizan precisión de fotograma. La reproducción depende de los códecs soportados por el navegador.
+
+## Historial y documentación
+
+Esta rama conserva los commits originales de Sites y los cambios posteriores de marca, WhatsApp y configuración inicial. `.openai/hosting.json` identifica la publicación anterior; el servidor de Railway no utiliza ni sirve ese archivo. Las preferencias de Obsidian siguen pendientes de incorporación.
+
+Ver [documento de proyecto](docs/PROYECTO.md). Las pruebas automatizadas cubren DOM y HTTP; no sustituyen una revisión visual ni la reproducción de videos reales.
