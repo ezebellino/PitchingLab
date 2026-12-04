@@ -7,7 +7,7 @@ const production=process.env.NODE_ENV==='production';
 const origin=process.env.APP_ORIGIN;
 if(production&&!process.env.AUTH_DB_PATH)throw new Error('AUTH_DB_PATH must point to persistent storage');
 const auth=createAuth({dbPath:process.env.AUTH_DB_PATH||'./.data/auth.sqlite',adminEmail:process.env.ADMIN_EMAIL,activationHash:process.env.ADMIN_ACTIVATION_HASH,activationExpires:process.env.ADMIN_ACTIVATION_EXPIRES,production,origin,mailer});
-const assets=new Map(await Promise.all(['index.html','app.js','style.css','login.html','login.js','auth.css','session.js','insights.js'].map(async file=>[file,{body:await readFile(new URL('./dist/'+file,import.meta.url)),type:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8'}])));
+const assets=new Map(await Promise.all(['index.html','app.js','style.css','login.html','login.js','auth.css','session.js','insights.js','logo.png','favicon.ico','apple-touch-icon.png'].map(async file=>[file,{body:await readFile(new URL('./dist/'+file,import.meta.url)),type:file.endsWith('.png')?'image/png':file.endsWith('.ico')?'image/x-icon':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8'}])));
 const port=Number(process.env.PORT??3000);
 if(!Number.isInteger(port)||port<0||port>65535)throw new Error('Invalid PORT');
 const server=createServer(async(req,res)=>{
@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
     if(path.startsWith('/api/'))return await auth.handle(req,res,path);
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
     if(path==='/health'){res.writeHead(200,{'Content-Type':'application/json'}).end(req.method==='HEAD'?undefined:'{"status":"ok"}');return;}
-    const file=({'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/login':'login.html','/activate':'login.html','/forgot':'login.html','/reset':'login.html','/login.js':'login.js','/auth.css':'auth.css','/session.js':'session.js','/insights.js':'insights.js'})[path];
+    const file=({'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/login':'login.html','/activate':'login.html','/forgot':'login.html','/reset':'login.html','/login.js':'login.js','/auth.css':'auth.css','/session.js':'session.js','/insights.js':'insights.js','/logo.png':'logo.png','/favicon.ico':'favicon.ico','/apple-touch-icon.png':'apple-touch-icon.png'})[path];
     if(!file){res.writeHead(404).end();return;}
     const user=auth.session(req);
     if(['index.html','app.js','session.js','insights.js'].includes(file)&&!user){res.writeHead(303,{Location:'/login'}).end();return;}
