@@ -1,17 +1,21 @@
 {
   "name": "pitchinglab",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check server.mjs && node --check lib/auth.mjs && node --check dist/app.js && node --check dist/session.js && node --check dist/login.js",
+    "check": "node --check server.mjs && node --check lib/auth.mjs && node --check dist/app.js && node --check dist/session.js && node --check dist/login.js && node --check lib/mail.mjs",
     "start": "node server.mjs",
-    "test": "node tests/flows.cjs && node --test tests/server.test.mjs"
+    "test": "node tests/flows.cjs && node --test tests/server.test.mjs tests/mail.test.mjs",
+    "check:smtp": "node scripts/check-smtp.mjs"
   },
   "engines": {
     "node": "24.x"
   },
   "devDependencies": {
     "jsdom": "31.0.1"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.3"
   }
 }

@@ -54,4 +54,8 @@ El checkout preparado en este chat está en `/workspace/PitchingLab`. La publica
 
 La entrega incorpora autenticación real y perfil persistente en SQLite sobre un volumen Railway de 1 GB en `/data`. Se mantienen 0,5 GB RAM, 1 vCPU y una instancia. El correo de DEE aún no está confirmado: elegirá correo y contraseña mediante una invitación privada de un solo uso. No se crearon credenciales por defecto ni una cuenta con correo ficticio.
 
-El WhatsApp del perfil se utiliza en nuevas devoluciones copiadas. Jugadores y devoluciones continúan en el navegador; no se migraron ni eliminaron datos locales. El login protege las rutas y el perfil del servidor. La invitación no verifica titularidad del correo ni envía mensajes. Próximos pasos: recuperación por correo, respaldo automatizado del volumen y datos de entrenamiento sincronizados con permisos.
+El WhatsApp del perfil se utiliza en nuevas devoluciones copiadas. Jugadores y devoluciones continúan en el navegador; no se migraron ni eliminaron datos locales. El login protege las rutas y el perfil del servidor. La invitación no verifica titularidad del correo ni envía mensajes. La recuperación por correo se incorporó mediante Hostinger, pendiente de validación real de SMTP. Próximos pasos: respaldo automatizado del volumen y datos de entrenamiento sincronizados con permisos.
+
+## Remitente común solicitado
+
+El propietario solicita que los correos de sus aplicaciones se envíen a través de `admin@zeqebellino.com` (Hostinger). En PitchingLab se implementa este remitente con el nombre DEE · Pitching Lab y recuperación de contraseña. No se modificaron otros proyectos ni se copiaron sus credenciales. La contraseña SMTP debe cargarse como variable secreta en este servicio para habilitar el envío.

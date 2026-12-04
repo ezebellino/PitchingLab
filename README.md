@@ -45,7 +45,7 @@ Las variables de invitación solo inicializan una base sin usuario y sin invitac
 
 Si el enlace vence antes de usarse, el operador puede ejecutar `node scripts/create-invitation.mjs` **dentro del servicio con acceso al volumen**. Invalida el enlace previo e imprime uno nuevo válido 7 días. Se niega a ejecutarse si ya existe un administrador. El nuevo enlace debe entregarse de forma privada.
 
-La recuperación de una contraseña olvidada requiere intervención del operador; todavía no hay envío de enlaces de recuperación por correo. El cambio de contraseña con sesión iniciada sí está implementado.
+La opción «Olvidé mi contraseña» envía un enlace privado de un solo uso, válido por 30 minutos, mediante Hostinger. Al restablecer se invalidan todas las sesiones y los enlaces previos. Si SMTP no está configurado, la aplicación lo informa sin simular un envío. No se confirma públicamente si un correo corresponde a una cuenta.
 
 El volumen debe respaldarse mediante las funciones de Railway antes de cambios de infraestructura. No escalar horizontalmente esta implementación SQLite: para múltiples réplicas migrar a una base compartida. No borrar el volumen: contiene la cuenta y su perfil.
 
@@ -54,3 +54,15 @@ El volumen debe respaldarse mediante las funciones de Railway antes de cambios d
 `npm test` verifica el flujo de jugadores en DOM y autenticación HTTP real: invitación de un solo uso, carrera de activación, login, rutas protegidas, CSRF, sesión, cambio de contraseña, persistencia después de reiniciar y límite de intentos. No usa cuentas reales.
 
 Las preferencias de Obsidian siguen pendientes de incorporación. `.openai/hosting.json` identifica la antigua publicación de Sites; Railway no utiliza ni sirve ese archivo. Esta versión necesita el servidor Node y no puede publicarse como HTML estático.
+
+## Correo Hostinger
+
+Todo correo de la aplicación sale por el módulo central `lib/mail.mjs`. Remitente: `DEE · Pitching Lab <admin@zeqebellino.com>`; Reply-To: `admin@zeqebellino.com`.
+
+Variables: `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=admin@zeqebellino.com`, `MAIL_FROM=admin@zeqebellino.com`, `MAIL_FROM_NAME=DEE · Pitching Lab` y **`SMTP_PASSWORD` como secreto del servicio Railway**. No poner la contraseña en Git, capturas ni chats.
+
+`npm run check:smtp`, ejecutado dentro del servicio con sus variables, verifica conexión y autenticación sin enviar mensajes. La presencia de las variables no prueba autenticación ni entrega; una aceptación SMTP tampoco garantiza llegada a la bandeja. En los logs solo se registran estados técnicos y códigos de error permitidos, nunca destinatarios, contenido, enlaces o credenciales.
+
+Documentación oficial: https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/
+
+Ver `docs/ESTANDAR-CORREO.md` para el criterio común indicado por el propietario.
