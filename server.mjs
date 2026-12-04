@@ -22,6 +22,9 @@ const server=createServer(async(req,res)=>{
     const file=({'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/login':'login.html','/activate':'login.html','/forgot':'login.html','/reset':'login.html','/login.js':'login.js','/auth.css':'auth.css','/session.js':'session.js','/insights.js':'insights.js','/logo.png':'logo.png','/favicon.ico':'favicon.ico','/apple-touch-icon.png':'apple-touch-icon.png','/guide.js':'guide.js','/guide.css':'guide.css','/vendor/driver.js':'vendor/driver.js','/vendor/driver.css':'vendor/driver.css'})[path];
     if(!file){res.writeHead(404).end();return;}
     const user=auth.session(req);
+    // An explicit empty fragment prevents browsers carrying the invitation token
+    // into the login URL when following this redirect.
+    if(path==='/activate'&&auth.hasAdmin()){res.writeHead(303,{Location:user?'/#':'/login?notice=activated#'}).end();return;}
     if(['index.html','app.js','session.js','insights.js','guide.js','vendor/driver.js'].includes(file)&&!user){res.writeHead(303,{Location:'/login'}).end();return;}
     if(path==='/login'&&user){res.writeHead(303,{Location:'/'}).end();return;}
     const asset=assets.get(file);res.writeHead(200,{'Content-Type':asset.type,'Content-Length':asset.body.length}).end(req.method==='HEAD'?undefined:asset.body);

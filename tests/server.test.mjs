@@ -31,6 +31,9 @@ test('Authentication: one-use invitation, protected routes, sessions, CSRF, prof
   const activated=await post('/api/activate',registration);assert.equal(activated.status,200);assert.match(activated.headers.get('set-cookie'),/HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
   session=activated.headers.get('set-cookie').split(';')[0];let data=await activated.json();csrf=data.csrf;assert.equal(data.user.onboardingSeen,false);assert.equal(data.user.role,'admin');assert.equal(data.user.email,registration.email);assert.equal(data.user.whatsapp,'5491123456789');assert.equal(data.user.password,undefined);
   assert.equal((await post('/api/activate',registration)).status,400);
+  assert.equal((await(await post('/api/activate',registration)).json()).code,'ACCOUNT_ALREADY_CREATED');
+  assert.equal((await request('/activate')).headers.get('location'),'/#');
+  const reopened=await request('/activate',{cookie:''});assert.equal(reopened.status,303);assert.equal(reopened.headers.get('location'),'/login?notice=activated#');
   assert.equal((await request('/')).status,200);assert.equal((await request('/app.js')).status,200);assert.equal((await request('/session.js')).status,200);
   const head=await request('/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
   const invalid=await post('/api/login',{email:registration.email,password:'wrong'});assert.equal(invalid.status,401);
